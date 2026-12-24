@@ -32,7 +32,7 @@
     <script src="https://unpkg.com/lucide@1.96.0/dist/umd/lucide.min.js"></script>
 
     <!-- Styles -->
-    <link rel="stylesheet" href="index.css?v=4">
+    <link rel="stylesheet" href="index.css?v=5">
 </head>
 
 <body>
@@ -67,8 +67,9 @@
 
     <!-- Hero Section -->
     <section id="hero" class="hero">
+        <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
         <div class="hero-content">
-            <h1 class="hero-title">Osama Fayed</h1>
+            <h1 class="hero-title" data-text="Osama Fayed">Osama Fayed</h1>
             <h2 class="hero-subtitle">Game Developer </h2>
             <p class="hero-tagline">Building gameplay systems, one prototype at a time.</p>
 
@@ -385,7 +386,7 @@
     </footer>
 
     <!-- Scripts -->
-    <script src="index.js?v=4"></script>
+    <script src="index.js?v=5"></script>
     <script>
         // Initialize Lucide icons
         lucide.createIcons();

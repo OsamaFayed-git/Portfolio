@@ -349,4 +349,279 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
+
+    // 7. Hero Glitch Title Reveal & Interactive Particle Canvas
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const heroTitle = document.querySelector('.hero-title');
+
+    if (heroTitle && !reducedMotionQuery.matches) {
+        heroTitle.classList.add('is-glitching');
+        heroTitle.addEventListener('animationend', (e) => {
+            if (e.target === heroTitle) {
+                heroTitle.classList.remove('is-glitching');
+            }
+        });
+    }
+
+    const hero = document.getElementById('hero');
+    const heroCanvas = document.getElementById('hero-canvas');
+
+    if (hero && heroCanvas && heroCanvas.getContext) {
+        const ctx = heroCanvas.getContext('2d');
+        const coarsePointerQuery = window.matchMedia('(pointer: coarse)');
+        let width = 0;
+        let height = 0;
+        let dpr = 1;
+        let isMobile = false;
+        let particles = [];
+        let bursts = [];
+        let rings = [];
+        let rafId = null;
+        let lastTime = 0;
+        let isInView = true;
+        let isTabVisible = !document.hidden;
+        const pointer = { x: 0, y: 0, active: false };
+
+        const MAX_BURSTS = 60;
+        const LINK_DIST = 125;
+        const MOUSE_RADIUS = 145;
+
+        function createParticle() {
+            const cyan = Math.random() < 0.72;
+            const radius = Math.random() * 1.6 + 0.9;
+            return {
+                x: Math.random() * width,
+                y: Math.random() * height,
+                vx: (Math.random() - 0.5) * 24,
+                vy: (Math.random() - 0.5) * 24,
+                r: radius,
+                baseAlpha: Math.random() * 0.45 + 0.2,
+                color: cyan ? '0, 229, 255' : '215, 240, 255'
+            };
+        }
+
+        function resizeCanvas() {
+            const rect = hero.getBoundingClientRect();
+            width = Math.max(1, Math.round(rect.width));
+            height = Math.max(1, Math.round(rect.height));
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            isMobile = width <= 768 || coarsePointerQuery.matches;
+
+            heroCanvas.width = Math.round(width * dpr);
+            heroCanvas.height = Math.round(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const targetCount = isMobile
+                ? Math.min(28, Math.max(18, Math.round((width * height) / 14000)))
+                : Math.min(72, Math.max(38, Math.round((width * height) / 19000)));
+
+            particles = Array.from({ length: targetCount }, createParticle);
+
+            if (reducedMotionQuery.matches) {
+                drawFrame(0, false);
+            }
+        }
+
+        function spawnBurst(x, y) {
+            if (reducedMotionQuery.matches) return;
+            const count = isMobile ? 8 : 14;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+                const speed = 65 + Math.random() * 145;
+                bursts.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    r: Math.random() * 1.8 + 1,
+                    life: 1,
+                    decay: 1.5 + Math.random() * 0.9,
+                    color: i % 3 === 0 ? '230, 252, 255' : '0, 229, 255'
+                });
+            }
+            if (bursts.length > MAX_BURSTS) {
+                bursts.splice(0, bursts.length - MAX_BURSTS);
+            }
+            rings.push({ x, y, r: 6, maxR: isMobile ? 54 : 84, life: 1 });
+            if (rings.length > 5) rings.shift();
+        }
+
+        function drawFrame(dt, animate) {
+            ctx.clearRect(0, 0, width, height);
+
+            // Subtle drifting ambient particles
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                if (animate) {
+                    if (pointer.active && !isMobile) {
+                        const dx = p.x - pointer.x;
+                        const dy = p.y - pointer.y;
+                        const distSq = dx * dx + dy * dy;
+                        if (distSq > 1 && distSq < MOUSE_RADIUS * MOUSE_RADIUS) {
+                            const dist = Math.sqrt(distSq);
+                            const push = (1 - dist / MOUSE_RADIUS) * 85 * dt;
+                            p.x += (dx / dist) * push;
+                            p.y += (dy / dist) * push;
+                        }
+                    }
+
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+
+                    if (p.x < -12) p.x = width + 12;
+                    else if (p.x > width + 12) p.x = -12;
+                    if (p.y < -12) p.y = height + 12;
+                    else if (p.y > height + 12) p.y = -12;
+                }
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${p.color}, ${p.baseAlpha})`;
+                ctx.fill();
+            }
+
+            // Constellation links (desktop only for 60 fps mobile simplicity)
+            if (!isMobile) {
+                ctx.lineWidth = 1;
+                const linkDistSq = LINK_DIST * LINK_DIST;
+                for (let i = 0; i < particles.length; i++) {
+                    const a = particles[i];
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const b = particles[j];
+                        const dx = a.x - b.x;
+                        const dy = a.y - b.y;
+                        const distSq = dx * dx + dy * dy;
+                        if (distSq < linkDistSq) {
+                            const alpha = (1 - Math.sqrt(distSq) / LINK_DIST) * 0.14;
+                            ctx.strokeStyle = `rgba(0, 229, 255, ${alpha.toFixed(3)})`;
+                            ctx.beginPath();
+                            ctx.moveTo(a.x, a.y);
+                            ctx.lineTo(b.x, b.y);
+                            ctx.stroke();
+                        }
+                    }
+
+                    if (animate && pointer.active) {
+                        const dx = a.x - pointer.x;
+                        const dy = a.y - pointer.y;
+                        const distSq = dx * dx + dy * dy;
+                        if (distSq < MOUSE_RADIUS * MOUSE_RADIUS) {
+                            const alpha = (1 - Math.sqrt(distSq) / MOUSE_RADIUS) * 0.34;
+                            ctx.strokeStyle = `rgba(0, 229, 255, ${alpha.toFixed(3)})`;
+                            ctx.beginPath();
+                            ctx.moveTo(a.x, a.y);
+                            ctx.lineTo(pointer.x, pointer.y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            if (!animate) return;
+
+            // Click rings
+            for (let i = rings.length - 1; i >= 0; i--) {
+                const ring = rings[i];
+                ring.r += (ring.maxR - ring.r) * Math.min(1, dt * 8);
+                ring.life -= dt * 2.1;
+                if (ring.life <= 0) {
+                    rings.splice(i, 1);
+                    continue;
+                }
+                ctx.beginPath();
+                ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(0, 229, 255, ${(ring.life * 0.45).toFixed(3)})`;
+                ctx.lineWidth = 1.25;
+                ctx.stroke();
+            }
+
+            // Click bursts
+            for (let i = bursts.length - 1; i >= 0; i--) {
+                const b = bursts[i];
+                b.x += b.vx * dt;
+                b.y += b.vy * dt;
+                b.vx *= Math.pow(0.18, dt);
+                b.vy *= Math.pow(0.18, dt);
+                b.life -= b.decay * dt;
+                if (b.life <= 0) {
+                    bursts.splice(i, 1);
+                    continue;
+                }
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r * b.life + 0.4, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${b.color}, ${(b.life * 0.85).toFixed(3)})`;
+                ctx.fill();
+            }
+        }
+
+        function tick(now) {
+            const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0.016;
+            lastTime = now;
+            drawFrame(dt, true);
+            rafId = requestAnimationFrame(tick);
+        }
+
+        function updateLoopState() {
+            const shouldRun = isInView && isTabVisible && !reducedMotionQuery.matches;
+            if (shouldRun && rafId === null) {
+                lastTime = 0;
+                rafId = requestAnimationFrame(tick);
+            } else if (!shouldRun && rafId !== null) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+            if (reducedMotionQuery.matches) {
+                bursts = [];
+                rings = [];
+                drawFrame(0, false);
+            }
+        }
+
+        hero.addEventListener('pointermove', (e) => {
+            if (isMobile || reducedMotionQuery.matches) return;
+            const rect = hero.getBoundingClientRect();
+            pointer.x = e.clientX - rect.left;
+            pointer.y = e.clientY - rect.top;
+            pointer.active = true;
+        });
+
+        hero.addEventListener('pointerleave', () => {
+            pointer.active = false;
+        });
+
+        hero.addEventListener('pointerdown', (e) => {
+            if (reducedMotionQuery.matches) return;
+            const rect = hero.getBoundingClientRect();
+            spawnBurst(e.clientX - rect.left, e.clientY - rect.top);
+        });
+
+        const heroObserver = new IntersectionObserver((entries) => {
+            isInView = entries[0].isIntersecting;
+            updateLoopState();
+        }, { threshold: 0.01 });
+        heroObserver.observe(hero);
+
+        document.addEventListener('visibilitychange', () => {
+            isTabVisible = !document.hidden;
+            updateLoopState();
+        });
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(resizeCanvas, 120);
+        });
+
+        if (reducedMotionQuery.addEventListener) {
+            reducedMotionQuery.addEventListener('change', () => {
+                if (reducedMotionQuery.matches && heroTitle) {
+                    heroTitle.classList.remove('is-glitching');
+                }
+                updateLoopState();
+            });
+        }
+
+        resizeCanvas();
+        updateLoopState();
+    }
 });
