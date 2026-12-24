@@ -1,9 +1,31 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Navbar Scroll Effect
+    // 1. Navbar Scroll Effect & XP Progress Bar
     const navbar = document.getElementById('navbar');
-    window.addEventListener('scroll', () => {
-        navbar.classList.toggle('scrolled', window.scrollY > 50);
-    });
+    const xpBarFill = navbar.querySelector('.xp-bar-fill');
+    let xpTicking = false;
+
+    function updateScrollUI() {
+        const scrollTop = window.scrollY;
+        navbar.classList.toggle('scrolled', scrollTop > 50);
+
+        if (xpBarFill) {
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+            xpBarFill.style.setProperty('--xp', progress.toFixed(4));
+        }
+        xpTicking = false;
+    }
+
+    function requestScrollUI() {
+        if (!xpTicking) {
+            xpTicking = true;
+            requestAnimationFrame(updateScrollUI);
+        }
+    }
+
+    window.addEventListener('scroll', requestScrollUI, { passive: true });
+    window.addEventListener('resize', requestScrollUI, { passive: true });
+    updateScrollUI();
 
     // 2. Mobile Menu Toggle
     const mobileMenuBtn = document.querySelector('.mobile-menu-btn');

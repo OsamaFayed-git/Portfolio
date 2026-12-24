@@ -228,6 +228,47 @@ video {
     cursor: pointer;
 }
 
+/* XP Scroll Progress Bar */
+.xp-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background-color: rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.xp-bar-fill {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transform: scaleX(var(--xp, 0));
+    background: linear-gradient(90deg, #007f99 0%, var(--accent) 82%, #e6ffff 100%);
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+    will-change: transform;
+}
+
+.xp-bar-ticks {
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        transparent calc(10% - 1px),
+        rgba(10, 10, 15, 0.85) calc(10% - 1px),
+        rgba(10, 10, 15, 0.85) 10%
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .xp-bar-fill {
+        transition: none;
+        box-shadow: none;
+    }
+}
+
 /* Mobile Nav Overlay */
 .mobile-menu-overlay {
     position: fixed;
