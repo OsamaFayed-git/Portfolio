@@ -32,10 +32,17 @@
     <script src="https://unpkg.com/lucide@1.96.0/dist/umd/lucide.min.js"></script>
 
     <!-- Styles -->
-    <link rel="stylesheet" href="index.css?v=11">
+    <link rel="stylesheet" href="index.css?v=13">
 </head>
 
 <body>
+
+    <!-- Full-page Forge Background Canvas -->
+    <canvas id="forge-canvas" class="forge-canvas" aria-hidden="true"></canvas>
+
+    <!-- Firestorm Vignette & Toast (Konami Code Easter Egg) -->
+    <div id="firestorm-vignette" class="firestorm-vignette" aria-hidden="true"></div>
+    <div id="firestorm-toast" class="firestorm-toast" role="status" aria-live="polite" aria-hidden="true"></div>
 
     <!-- Navigation -->
     <nav id="navbar">
@@ -53,6 +60,10 @@
                 <i data-lucide="menu" aria-hidden="true"></i>
             </button>
         </div>
+        <div class="xp-bar" aria-hidden="true">
+            <div class="xp-bar-fill"></div>
+            <div class="xp-bar-ticks"></div>
+        </div>
     </nav>
 
     <!-- Mobile Menu Overlay -->
@@ -67,9 +78,8 @@
 
     <!-- Hero Section -->
     <section id="hero" class="hero">
-        <canvas id="ember-canvas" class="ember-canvas" aria-hidden="true"></canvas>
         <div class="hero-content">
-            <h1 class="hero-title">Osama Fayed</h1>
+            <h1 class="hero-title" aria-label="Osama Fayed">Osama Fayed</h1>
             <h2 class="hero-subtitle">Game Developer </h2>
             <p class="hero-tagline">Building gameplay systems, one prototype at a time.</p>
 
@@ -126,7 +136,7 @@
             <div class="skills-grid">
                 <div class="skill-category">
                     <div class="category-header">
-                        <i data-lucide="gamepad-2" aria-hidden="true"></i>
+                        <span class="category-icon" aria-hidden="true"><i data-lucide="gamepad-2" aria-hidden="true"></i></span>
                         <h3>Game Development</h3>
                     </div>
                     <div class="skill-chips">
@@ -141,7 +151,7 @@
 
                 <div class="skill-category">
                     <div class="category-header">
-                        <i data-lucide="layers" aria-hidden="true"></i>
+                        <span class="category-icon" aria-hidden="true"><i data-lucide="layers" aria-hidden="true"></i></span>
                         <h3>Architecture</h3>
                     </div>
                     <div class="skill-chips">
@@ -155,7 +165,7 @@
 
                 <div class="skill-category">
                     <div class="category-header">
-                        <i data-lucide="headset" aria-hidden="true"></i>
+                        <span class="category-icon" aria-hidden="true"><i data-lucide="headset" aria-hidden="true"></i></span>
                         <h3>XR Development</h3>
                     </div>
                     <div class="skill-chips">
@@ -373,6 +383,15 @@
         <span class="lightbox-sentinel" data-sentinel="end" tabindex="0" aria-hidden="true"></span>
     </div>
 
+    <!-- Custom Ember Cursor (desktop fine pointer only) -->
+    <div id="ember-cursor" class="ember-cursor" aria-hidden="true"></div>
+
+    <!-- Motion Toggle (shown when OS prefers-reduced-motion is active, or user has toggled motion) -->
+    <button type="button" id="motion-toggle" class="motion-toggle" aria-pressed="false" hidden>
+        <span class="motion-dot" aria-hidden="true"></span>
+        <span class="motion-label">Enable effects</span>
+    </button>
+
     <!-- Footer -->
     <footer>
         <div class="footer-content">
@@ -386,7 +405,7 @@
     </footer>
 
     <!-- Scripts -->
-    <script src="index.js?v=11"></script>
+    <script src="index.js?v=13"></script>
     <script>
         // Initialize Lucide icons
         lucide.createIcons();
