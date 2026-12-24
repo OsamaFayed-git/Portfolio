@@ -125,6 +125,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const lightboxNext = lightbox.querySelector('.lightbox-next');
     const lightboxClose = lightbox.querySelector('.lightbox-close');
     const lightboxBackdrop = lightbox.querySelector('.lightbox-backdrop');
+    const lightboxSentinelStart = lightbox.querySelector('[data-sentinel="start"]');
+    const lightboxSentinelEnd = lightbox.querySelector('[data-sentinel="end"]');
 
     let galleryItems = [];
     let currentSlide = 0;
@@ -133,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function getLightboxFocusableElements() {
         return Array.from(
             lightbox.querySelectorAll(
-                'button:not([disabled]), [href], iframe, video[controls], [tabindex]:not([tabindex="-1"])'
+                'button:not([disabled]), [href], iframe, video[controls], [tabindex]:not([tabindex="-1"]):not(.lightbox-sentinel)'
             )
         ).filter(el => el.offsetParent !== null);
     }
@@ -298,6 +300,21 @@ document.addEventListener('DOMContentLoaded', () => {
     lightboxBackdrop.addEventListener('click', closeLightbox);
     lightboxPrev.addEventListener('click', () => goToSlide(-1));
     lightboxNext.addEventListener('click', () => goToSlide(1));
+
+    if (lightboxSentinelStart) {
+        lightboxSentinelStart.addEventListener('focus', () => {
+            if (!lightbox.classList.contains('open')) return;
+            const focusable = getLightboxFocusableElements();
+            if (focusable.length > 0) focusable[focusable.length - 1].focus();
+        });
+    }
+    if (lightboxSentinelEnd) {
+        lightboxSentinelEnd.addEventListener('focus', () => {
+            if (!lightbox.classList.contains('open')) return;
+            const focusable = getLightboxFocusableElements();
+            if (focusable.length > 0) focusable[0].focus();
+        });
+    }
 
     // Keyboard navigation and focus trap
     document.addEventListener('keydown', (e) => {

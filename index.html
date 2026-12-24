@@ -32,7 +32,7 @@
     <script src="https://unpkg.com/lucide@1.96.0/dist/umd/lucide.min.js"></script>
 
     <!-- Styles -->
-    <link rel="stylesheet" href="index.css?v=2">
+    <link rel="stylesheet" href="index.css?v=3">
 </head>
 
 <body>
@@ -381,6 +381,7 @@
 
     <!-- Lightbox Modal -->
     <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Project media gallery" aria-hidden="true">
+        <span class="lightbox-sentinel" data-sentinel="start" tabindex="0" aria-hidden="true"></span>
         <div class="lightbox-backdrop"></div>
         <button type="button" class="lightbox-close" aria-label="Close gallery">
             <i data-lucide="x" aria-hidden="true"></i>
@@ -398,6 +399,7 @@
             <span class="lightbox-counter"></span>
             <div class="lightbox-dots"></div>
         </div>
+        <span class="lightbox-sentinel" data-sentinel="end" tabindex="0" aria-hidden="true"></span>
     </div>
 
     <!-- Footer -->
@@ -413,7 +415,7 @@
     </footer>
 
     <!-- Scripts -->
-    <script src="index.js?v=3"></script>
+    <script src="index.js?v=4"></script>
     <script>
         // Initialize Lucide icons
         lucide.createIcons();
