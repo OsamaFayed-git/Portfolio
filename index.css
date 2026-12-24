@@ -557,7 +557,7 @@ video {
     color: var(--text-secondary);
 }
 
-.social-card i {
+.social-card svg {
     width: 32px;
     height: 32px;
     transition: transform var(--transition-fast);
@@ -568,7 +568,7 @@ video {
     color: var(--accent);
 }
 
-.social-card:hover i {
+.social-card:hover svg {
     transform: scale(1.1);
 }
 
@@ -632,7 +632,7 @@ footer {
     letter-spacing: 0.5px;
 }
 
-.media-overlay i {
+.media-overlay svg {
     width: 36px;
     height: 36px;
 }
