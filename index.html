@@ -5,6 +5,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Osama Fayed | Game Developer</title>
+    <meta name="description" content="Unity game developer portfolio featuring gameplay systems, modular architecture, XR prototypes, and level design by Osama Fayed.">
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Osama Fayed | Game Developer">
+    <meta property="og:description" content="Unity game developer portfolio featuring gameplay systems, modular architecture, XR prototypes, and level design.">
+    <meta property="og:url" content="https://osamafayed-git.github.io/Portfolio/">
+    <meta property="og:image" content="https://osamafayed-git.github.io/Portfolio/images/LastHope.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Osama Fayed | Game Developer">
+    <meta name="twitter:description" content="Unity game developer portfolio featuring gameplay systems, modular architecture, XR prototypes, and level design.">
+    <meta name="twitter:image" content="https://osamafayed-git.github.io/Portfolio/images/LastHope.png">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0f'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%2300e5ff' stroke-width='3'/%3E%3Ctext x='32' y='42' font-family='system-ui,sans-serif' font-size='28' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EOF%3C/text%3E%3C/svg%3E">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +32,7 @@
     <script src="https://unpkg.com/lucide@1.96.0/dist/umd/lucide.min.js"></script>
 
     <!-- Styles -->
-    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="index.css?v=2">
 </head>
 
 <body>
@@ -34,14 +49,14 @@
                 <a href="#contact" class="nav-link">Contact</a>
             </div>
 
-            <button class="mobile-menu-btn">
-                <i data-lucide="menu"></i>
+            <button type="button" class="mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+                <i data-lucide="menu" aria-hidden="true"></i>
             </button>
         </div>
     </nav>
 
     <!-- Mobile Menu Overlay -->
-    <div class="mobile-menu-overlay">
+    <div id="mobile-menu" class="mobile-menu-overlay" aria-hidden="true">
         <div class="mobile-nav-links">
             <a href="#about" class="mobile-nav-link">About</a>
             <a href="#skills" class="mobile-nav-link">Skills</a>
@@ -62,8 +77,8 @@
                 <a href="#contact" class="btn btn-outline">Get in Touch</a>
             </div>
         </div>
-        <a href="#about" class="scroll-indicator">
-            <i data-lucide="chevron-down"></i>
+        <a href="#about" class="scroll-indicator" aria-label="Scroll to About section">
+            <i data-lucide="chevron-down" aria-hidden="true"></i>
         </a>
     </section>
 
@@ -163,6 +178,7 @@
                 <!-- Project 1 -->
                 <div class="project-card">
                     <div class="project-media has-gallery"
+                        role="button" tabindex="0" aria-label="View gallery for Flying Wizard Prototype"
                         data-gallery='[{"type":"youtube","src":"https://youtu.be/iPs9ssaKbpM","alt":"Flying Wizard - Demo Video"},{"type":"image","src":"https://placehold.co/800x450/0d0d14/00e5ff?text=Flying+Wizard+Screenshot+1","alt":"Flying Wizard Screenshot 1"},{"type":"image","src":"https://placehold.co/800x450/0d0d14/00e5ff?text=Flying+Wizard+Screenshot+2","alt":"Flying Wizard Screenshot 2"}]'>
                         <img src="https://placehold.co/800x450/0d0d14/00e5ff?text=Flying+Wizard+Prototype"
                             alt="Flying Wizard Prototype" class="project-img">
@@ -197,6 +213,7 @@
                 <!-- Project 2 -->
                 <div class="project-card">
                     <div class="project-media has-gallery"
+                        role="button" tabindex="0" aria-label="View gallery for Bullet Hell Roguelike"
                         data-gallery='[{"type":"youtube","src":"https://youtu.be/iPs9ssaKbpM","alt":"Bullet Hell - Demo Video"},{"type":"image","src":"https://placehold.co/800x450/0d0d14/00e5ff?text=Bullet+Hell+Screenshot+1","alt":"Bullet Hell Screenshot 1"},{"type":"image","src":"https://placehold.co/800x450/0d0d14/00e5ff?text=Bullet+Hell+Screenshot+2","alt":"Bullet Hell Screenshot 2"}]'>
                         <img src="https://placehold.co/800x450/0d0d14/00e5ff?text=Bullet+Hell+Roguelike"
                             alt="Bullet Hell Roguelike" class="project-img">
@@ -231,6 +248,7 @@
                 <!-- Project 3 -->
                 <div class="project-card">
                     <div class="project-media has-gallery"
+                        role="button" tabindex="0" aria-label="View gallery for Grid-Based Tower Defense"
                         data-gallery='[{"type":"youtube","src":"https://youtu.be/iPs9ssaKbpM","alt":"Tower Defense - Demo Video"},{"type":"image","src":"https://placehold.co/800x450/0d0d14/00e5ff?text=Tower+Defense+Screenshot+1","alt":"Tower Defense Screenshot 1"},{"type":"image","src":"https://placehold.co/800x450/0d0d14/00e5ff?text=Tower+Defense+Screenshot+2","alt":"Tower Defense Screenshot 2"}]'>
                         <img src="https://placehold.co/800x450/0d0d14/00e5ff?text=Grid-Based+Tower+Defense"
                             alt="Grid-Based Tower Defense" class="project-img">
@@ -264,6 +282,7 @@
                 <!-- Project 4 -->
                 <div class="project-card">
                     <div class="project-media has-gallery"
+                        role="button" tabindex="0" aria-label="View gallery for VR Shooting Range"
                         data-gallery='[{"type":"youtube","src":"https://youtu.be/Zgt-T466VCc","alt":"VR Shooting Range - Demo Video"},{"type":"image","src":"https://placehold.co/800x450/0d0d14/00e5ff?text=VR+Shooting+Range+Screenshot+1","alt":"VR Shooting Range Screenshot 1"},{"type":"image","src":"https://placehold.co/800x450/0d0d14/00e5ff?text=VR+Shooting+Range+Screenshot+2","alt":"VR Shooting Range Screenshot 2"}]'>
                         <img src="images/VRShooter1.png" alt="VR Shooting Range" class="project-img">
                         <div class="media-overlay">
@@ -294,6 +313,7 @@
                 <!-- Project 5 -->
                 <div class="project-card">
                     <div class="project-media has-gallery"
+                        role="button" tabindex="0" aria-label="View gallery for Souls-like Level Prototype"
                         data-gallery='[{"type":"youtube","src":"https://youtu.be/iPs9ssaKbpM","alt":"Last Hope - Youtube Gameplay Demo"},{"type":"image","src":"images/LastHope.png","alt":"Last Hope - Souls-like Level Prototype"}]'>
                         <img src="images/LastHope.png" alt="Last Hope - Souls-like Level Prototype" class="project-img">
                         <div class="media-overlay">
@@ -360,18 +380,18 @@
     </section>
 
     <!-- Lightbox Modal -->
-    <div id="lightbox" class="lightbox">
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Project media gallery" aria-hidden="true">
         <div class="lightbox-backdrop"></div>
-        <button class="lightbox-close" aria-label="Close gallery">
-            <i data-lucide="x"></i>
+        <button type="button" class="lightbox-close" aria-label="Close gallery">
+            <i data-lucide="x" aria-hidden="true"></i>
         </button>
         <div class="lightbox-content">
-            <button class="lightbox-nav lightbox-prev" aria-label="Previous">
-                <i data-lucide="chevron-left"></i>
+            <button type="button" class="lightbox-nav lightbox-prev" aria-label="Previous">
+                <i data-lucide="chevron-left" aria-hidden="true"></i>
             </button>
             <div class="lightbox-stage"></div>
-            <button class="lightbox-nav lightbox-next" aria-label="Next">
-                <i data-lucide="chevron-right"></i>
+            <button type="button" class="lightbox-nav lightbox-next" aria-label="Next">
+                <i data-lucide="chevron-right" aria-hidden="true"></i>
             </button>
         </div>
         <div class="lightbox-footer">
@@ -393,7 +413,7 @@
     </footer>
 
     <!-- Scripts -->
-    <script src="index.js?v=2"></script>
+    <script src="index.js?v=3"></script>
     <script>
         // Initialize Lucide icons
         lucide.createIcons();

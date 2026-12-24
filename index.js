@@ -14,7 +14,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function toggleMenu() {
         isMenuOpen = !isMenuOpen;
         mobileMenuOverlay.classList.toggle('open', isMenuOpen);
-        mobileMenuBtn.innerHTML = isMenuOpen ? '<i data-lucide="x"></i>' : '<i data-lucide="menu"></i>';
+        mobileMenuOverlay.setAttribute('aria-hidden', String(!isMenuOpen));
+        mobileMenuBtn.setAttribute('aria-expanded', String(isMenuOpen));
+        mobileMenuBtn.setAttribute('aria-label', isMenuOpen ? 'Close menu' : 'Open menu');
+        mobileMenuBtn.innerHTML = isMenuOpen
+            ? '<i data-lucide="x" aria-hidden="true"></i>'
+            : '<i data-lucide="menu" aria-hidden="true"></i>';
         lucide.createIcons();
         document.body.style.overflow = isMenuOpen ? 'hidden' : '';
     }
@@ -22,6 +27,12 @@ document.addEventListener('DOMContentLoaded', () => {
     mobileMenuBtn.addEventListener('click', toggleMenu);
     mobileNavLinks.forEach(link => {
         link.addEventListener('click', () => { if (isMenuOpen) toggleMenu(); });
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isMenuOpen) {
+            toggleMenu();
+            mobileMenuBtn.focus();
+        }
     });
 
     // 3. Scroll Animations (Fade Up)
@@ -117,6 +128,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let galleryItems = [];
     let currentSlide = 0;
+    let lastFocusedElement = null;
+
+    function getLightboxFocusableElements() {
+        return Array.from(
+            lightbox.querySelectorAll(
+                'button:not([disabled]), [href], iframe, video[controls], [tabindex]:not([tabindex="-1"])'
+            )
+        ).filter(el => el.offsetParent !== null);
+    }
 
     function openLightbox(mediaEl) {
         const galleryData = mediaEl.getAttribute('data-gallery');
@@ -131,6 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (galleryItems.length === 0) return;
 
+        lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : mediaEl;
         currentSlide = 0;
         renderSlide();
         renderDots();
@@ -138,11 +159,14 @@ document.addEventListener('DOMContentLoaded', () => {
         updateNavButtons();
 
         lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
+        requestAnimationFrame(() => lightboxClose.focus());
     }
 
     function closeLightbox() {
         lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
 
         // Pause any playing video
@@ -151,6 +175,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         galleryItems = [];
         lightboxStage.innerHTML = '';
+
+        if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+            lastFocusedElement.focus();
+        }
+        lastFocusedElement = null;
     }
 
     function renderSlide() {
@@ -233,8 +262,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateNavButtons() {
+        const activeEl = document.activeElement;
         lightboxPrev.disabled = currentSlide === 0;
         lightboxNext.disabled = currentSlide === galleryItems.length - 1;
+
+        if (activeEl === lightboxPrev && lightboxPrev.disabled) {
+            (!lightboxNext.disabled ? lightboxNext : lightboxClose).focus();
+        } else if (activeEl === lightboxNext && lightboxNext.disabled) {
+            (!lightboxPrev.disabled ? lightboxPrev : lightboxClose).focus();
+        }
     }
 
     function goToSlide(direction) {
@@ -247,9 +283,15 @@ document.addEventListener('DOMContentLoaded', () => {
         updateNavButtons();
     }
 
-    // Wire up gallery click on project media
+    // Wire up gallery click and keyboard activation on project media
     document.querySelectorAll('.project-media.has-gallery').forEach(media => {
         media.addEventListener('click', () => openLightbox(media));
+        media.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openLightbox(media);
+            }
+        });
     });
 
     lightboxClose.addEventListener('click', closeLightbox);
@@ -257,11 +299,37 @@ document.addEventListener('DOMContentLoaded', () => {
     lightboxPrev.addEventListener('click', () => goToSlide(-1));
     lightboxNext.addEventListener('click', () => goToSlide(1));
 
-    // Keyboard navigation
+    // Keyboard navigation and focus trap
     document.addEventListener('keydown', (e) => {
         if (!lightbox.classList.contains('open')) return;
-        if (e.key === 'Escape') closeLightbox();
-        if (e.key === 'ArrowLeft') goToSlide(-1);
-        if (e.key === 'ArrowRight') goToSlide(1);
+        if (e.key === 'Escape') {
+            closeLightbox();
+            return;
+        }
+        if (e.key === 'ArrowLeft') {
+            goToSlide(-1);
+            return;
+        }
+        if (e.key === 'ArrowRight') {
+            goToSlide(1);
+            return;
+        }
+        if (e.key === 'Tab') {
+            const focusable = getLightboxFocusableElements();
+            if (focusable.length === 0) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            const active = document.activeElement;
+
+            if (e.shiftKey) {
+                if (active === first || !lightbox.contains(active)) {
+                    e.preventDefault();
+                    last.focus();
+                }
+            } else if (active === last || !lightbox.contains(active)) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
     });
 });
