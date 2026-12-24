@@ -514,6 +514,10 @@ video {
     margin-bottom: var(--space-lg);
 }
 
+.tech-stack:last-child {
+    margin-bottom: 0;
+}
+
 .tech-chip {
     font-size: 0.75rem;
     font-family: var(--font-heading);
