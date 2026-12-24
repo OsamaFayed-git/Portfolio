@@ -57,24 +57,37 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 3. Scroll Animations (Fade Up)
-    const elementsToAnimate = [
-        ...document.querySelectorAll('.philosophy-card'),
-        ...document.querySelectorAll('.skill-category'),
-        ...document.querySelectorAll('.project-card'),
-        ...document.querySelectorAll('.social-card')
-    ];
-    elementsToAnimate.forEach(el => el.classList.add('fade-up'));
+    // 3. Staggered Scroll Animations (Fade Up)
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const revealGroups = document.querySelectorAll('section[id] .section-container');
+    const elementsToAnimate = [];
 
-    const observer = new IntersectionObserver((entries, obs) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-                obs.unobserve(entry.target);
+    revealGroups.forEach(group => {
+        const items = group.querySelectorAll(
+            '.section-title, .section-description, .philosophy-card, .skill-category, .project-card, .social-card'
+        );
+        items.forEach((el, index) => {
+            el.classList.add('fade-up');
+            if (!prefersReducedMotion) {
+                el.style.setProperty('--reveal-delay', `${Math.min(index * 65, 260)}ms`);
             }
+            elementsToAnimate.push(el);
         });
-    }, { threshold: 0.15 });
-    elementsToAnimate.forEach(el => observer.observe(el));
+    });
+
+    if (prefersReducedMotion) {
+        elementsToAnimate.forEach(el => el.classList.add('visible'));
+    } else {
+        const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        elementsToAnimate.forEach(el => observer.observe(el));
+    }
 
     // 4. Active Nav Link Highlighting
     const sections = document.querySelectorAll('section[id]');

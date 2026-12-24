@@ -125,6 +125,9 @@ video {
 
 /* --- BUTTONS --- */
 .btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -134,9 +137,40 @@ video {
     font-family: var(--font-heading);
     font-weight: 600;
     font-size: 1rem;
+    letter-spacing: 0.25px;
     cursor: pointer;
-    transition: all var(--transition-fast);
     border: 1px solid transparent;
+    transition:
+        transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        color 0.16s ease,
+        box-shadow 0.16s ease;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 45%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.32) 50%,
+        transparent 100%
+    );
+    transform: translateX(-160%) skewX(-22deg);
+    pointer-events: none;
+}
+
+.btn:hover::before {
+    transform: translateX(340%) skewX(-22deg);
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn:active {
+    transform: translateY(0) scale(0.975);
 }
 
 .btn-sm {
@@ -150,21 +184,49 @@ video {
 }
 
 .btn-primary:hover {
-    background-color: var(--accent-hover);
+    background-color: #2cebff;
     color: var(--bg-primary);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px var(--accent-dim);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.45), 0 4px 14px rgba(0, 229, 255, 0.2);
 }
 
 .btn-outline {
     background-color: transparent;
     color: var(--text-primary);
-    border: 1px solid var(--border);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.btn-outline::before {
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(0, 229, 255, 0.22) 50%,
+        transparent 100%
+    );
 }
 
 .btn-outline:hover {
-    background-color: var(--bg-card-hover);
-    border-color: var(--text-secondary);
+    background-color: rgba(0, 229, 255, 0.08);
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.2), inset 0 0 10px rgba(0, 229, 255, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn,
+    .btn::before {
+        transition: none !important;
+    }
+
+    .btn::before {
+        display: none;
+    }
+
+    .btn:hover,
+    .btn:active {
+        transform: none;
+    }
 }
 
 /* --- NAVBAR --- */
@@ -210,14 +272,40 @@ video {
 }
 
 .nav-link {
+    position: relative;
     color: var(--text-secondary);
     font-size: 0.95rem;
     font-weight: 500;
+    padding: 0.25rem 0;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-link:hover,
 .nav-link.active {
     color: var(--accent);
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+    transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-link::after {
+        transition: none;
+    }
 }
 
 .mobile-menu-btn {
@@ -943,7 +1031,7 @@ video {
 .skill-category.fade-up.visible,
 .project-card.fade-up.visible,
 .social-card.fade-up.visible {
-    transition: opacity 0.6s ease-out, transform 0.35s ease-out, border-color var(--transition-fast);
+    transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color var(--transition-fast);
 }
 
 .philosophy-card.is-tilting,
@@ -951,7 +1039,8 @@ video {
 .project-card.is-tilting,
 .social-card.is-tilting {
     transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition: opacity 0.6s ease-out, transform 0.09s ease-out, border-color var(--transition-fast);
+    transition: opacity 0.5s ease-out, transform 0.09s ease-out, border-color var(--transition-fast);
+    transition-delay: 0s !important;
     will-change: transform;
 }
 
@@ -1258,16 +1347,31 @@ footer {
     background: rgba(255, 255, 255, 0.4);
 }
 
-/* --- ANIMATIONS --- */
+/* --- ANIMATIONS (Staggered Section Reveals) --- */
 .fade-up {
     opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    transform: translateY(22px);
+    transition:
+        opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
 }
 
 .fade-up.visible {
     opacity: 1;
     transform: translateY(0);
+}
+
+.fade-up.visible:hover,
+.fade-up.visible:focus-within {
+    transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fade-up {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
 }
 
 /* --- RESPONSIVE DESIGN --- */
