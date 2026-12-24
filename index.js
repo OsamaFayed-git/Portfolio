@@ -646,4 +646,54 @@ document.addEventListener('DOMContentLoaded', () => {
         resizeCanvas();
         updateLoopState();
     }
+
+    // 8. HUD Cards: Subtle 3D Tilt & Cursor-Following Glow (desktop fine pointer only)
+    const fineHoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const hudCards = document.querySelectorAll('.philosophy-card, .skill-category, .project-card, .social-card');
+
+    hudCards.forEach(card => {
+        const isLarge = card.classList.contains('project-card');
+        const maxTilt = isLarge ? 3 : 5;
+        let tiltRaf = null;
+        let lastEvent = null;
+
+        function applyTilt() {
+            tiltRaf = null;
+            if (!lastEvent || !fineHoverQuery.matches || reducedMotionQuery.matches) return;
+            if (!card.classList.contains('visible')) return;
+
+            const rect = card.getBoundingClientRect();
+            const px = Math.min(1, Math.max(0, (lastEvent.clientX - rect.left) / rect.width));
+            const py = Math.min(1, Math.max(0, (lastEvent.clientY - rect.top) / rect.height));
+            const ry = (px - 0.5) * 2 * maxTilt;
+            const rx = (0.5 - py) * 2 * maxTilt;
+
+            card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+            card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+            card.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+            card.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+            card.classList.add('is-tilting');
+        }
+
+        function resetTilt() {
+            if (tiltRaf !== null) {
+                cancelAnimationFrame(tiltRaf);
+                tiltRaf = null;
+            }
+            lastEvent = null;
+            card.classList.remove('is-tilting');
+            card.style.removeProperty('--rx');
+            card.style.removeProperty('--ry');
+        }
+
+        card.addEventListener('pointermove', (e) => {
+            if (!fineHoverQuery.matches || reducedMotionQuery.matches) return;
+            lastEvent = e;
+            if (tiltRaf === null) {
+                tiltRaf = requestAnimationFrame(applyTilt);
+            }
+        });
+
+        card.addEventListener('pointerleave', resetTilt);
+    });
 });

@@ -566,7 +566,6 @@ video {
 }
 
 .philosophy-card:hover {
-    transform: translateY(-4px);
     border-color: var(--border-glow);
 }
 
@@ -784,6 +783,140 @@ video {
 
 .social-card:hover svg {
     transform: scale(1.1);
+}
+
+/* --- HUD CARDS (3D Tilt, Cursor Glow, Corner Brackets) --- */
+.philosophy-card,
+.skill-category,
+.project-card,
+.social-card {
+    position: relative;
+    overflow: hidden;
+    transform-origin: center center;
+}
+
+.philosophy-card::before,
+.skill-category::before,
+.project-card::before,
+.social-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        360px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(0, 229, 255, 0.12),
+        transparent 58%
+    );
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+    transition: opacity 0.25s ease;
+}
+
+.philosophy-card::after,
+.skill-category::after,
+.project-card::after,
+.social-card::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0.28;
+    background:
+        linear-gradient(var(--accent), var(--accent)) top left / 14px 2px no-repeat,
+        linear-gradient(var(--accent), var(--accent)) top left / 2px 14px no-repeat,
+        linear-gradient(var(--accent), var(--accent)) top right / 14px 2px no-repeat,
+        linear-gradient(var(--accent), var(--accent)) top right / 2px 14px no-repeat,
+        linear-gradient(var(--accent), var(--accent)) bottom left / 14px 2px no-repeat,
+        linear-gradient(var(--accent), var(--accent)) bottom left / 2px 14px no-repeat,
+        linear-gradient(var(--accent), var(--accent)) bottom right / 14px 2px no-repeat,
+        linear-gradient(var(--accent), var(--accent)) bottom right / 2px 14px no-repeat;
+    transition: opacity var(--transition-fast), filter var(--transition-fast);
+}
+
+.project-card::after {
+    inset: 8px;
+}
+
+.philosophy-card:hover::before,
+.skill-category:hover::before,
+.project-card:hover::before,
+.social-card:hover::before {
+    opacity: 1;
+}
+
+.philosophy-card:hover::after,
+.philosophy-card:focus-within::after,
+.skill-category:hover::after,
+.skill-category:focus-within::after,
+.project-card:hover::after,
+.project-card:focus-within::after,
+.social-card:hover::after,
+.social-card:focus-within::after {
+    opacity: 0.95;
+    filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.55));
+}
+
+.philosophy-card.fade-up.visible,
+.skill-category.fade-up.visible,
+.project-card.fade-up.visible,
+.social-card.fade-up.visible {
+    transition: opacity 0.6s ease-out, transform 0.35s ease-out, border-color var(--transition-fast);
+}
+
+.philosophy-card.is-tilting,
+.skill-category.is-tilting,
+.project-card.is-tilting,
+.social-card.is-tilting {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: opacity 0.6s ease-out, transform 0.09s ease-out, border-color var(--transition-fast);
+    will-change: transform;
+}
+
+@media (hover: none), (pointer: coarse) {
+    .philosophy-card::before,
+    .skill-category::before,
+    .project-card::before,
+    .social-card::before {
+        display: none;
+    }
+
+    .philosophy-card::after,
+    .skill-category::after,
+    .project-card::after,
+    .social-card::after {
+        opacity: 0.35;
+        filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .philosophy-card::before,
+    .skill-category::before,
+    .project-card::before,
+    .social-card::before {
+        display: none;
+    }
+
+    .philosophy-card.is-tilting,
+    .skill-category.is-tilting,
+    .project-card.is-tilting,
+    .social-card.is-tilting {
+        transform: none;
+        will-change: auto;
+    }
+
+    .philosophy-card:hover::after,
+    .philosophy-card:focus-within::after,
+    .skill-category:hover::after,
+    .skill-category:focus-within::after,
+    .project-card:hover::after,
+    .project-card:focus-within::after,
+    .social-card:hover::after,
+    .social-card:focus-within::after {
+        filter: none;
+    }
 }
 
 /* --- FOOTER --- */
