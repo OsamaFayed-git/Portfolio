@@ -1,31 +1,9 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Navbar Scroll Effect & XP Progress Bar
+    // 1. Navbar Scroll Effect
     const navbar = document.getElementById('navbar');
-    const xpBarFill = navbar.querySelector('.xp-bar-fill');
-    let xpTicking = false;
-
-    function updateScrollUI() {
-        const scrollTop = window.scrollY;
-        navbar.classList.toggle('scrolled', scrollTop > 50);
-
-        if (xpBarFill) {
-            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-            const progress = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
-            xpBarFill.style.setProperty('--xp', progress.toFixed(4));
-        }
-        xpTicking = false;
-    }
-
-    function requestScrollUI() {
-        if (!xpTicking) {
-            xpTicking = true;
-            requestAnimationFrame(updateScrollUI);
-        }
-    }
-
-    window.addEventListener('scroll', requestScrollUI, { passive: true });
-    window.addEventListener('resize', requestScrollUI, { passive: true });
-    updateScrollUI();
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 50);
+    }, { passive: true });
 
     // 2. Mobile Menu Toggle
     const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
@@ -57,39 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 3. Staggered Scroll Animations (Fade Up)
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const revealGroups = document.querySelectorAll('section[id] .section-container');
-    const elementsToAnimate = [];
-
-    revealGroups.forEach(group => {
-        const items = group.querySelectorAll(
-            '.section-title, .section-description, .philosophy-card, .skill-category, .project-card, .social-card'
-        );
-        items.forEach((el, index) => {
-            el.classList.add('fade-up');
-            if (!prefersReducedMotion) {
-                el.style.setProperty('--reveal-delay', `${Math.min(index * 65, 260)}ms`);
-            }
-            elementsToAnimate.push(el);
-        });
-    });
-
-    if (prefersReducedMotion) {
-        elementsToAnimate.forEach(el => el.classList.add('visible'));
-    } else {
-        const observer = new IntersectionObserver((entries, obs) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    obs.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.1 });
-        elementsToAnimate.forEach(el => observer.observe(el));
-    }
-
-    // 4. Active Nav Link Highlighting
+    // 3. Active Nav Link Highlighting
     const sections = document.querySelectorAll('section[id]');
     const navLinks = document.querySelectorAll('.nav-link');
     window.addEventListener('scroll', () => {
@@ -103,9 +49,9 @@ document.addEventListener('DOMContentLoaded', () => {
         navLinks.forEach(link => {
             link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
         });
-    });
+    }, { passive: true });
 
-    // 5. Copy Email on Click
+    // 4. Copy Email on Click
     const emailCard = document.getElementById('email-card');
     if (emailCard) {
         emailCard.addEventListener('click', (e) => {
@@ -117,12 +63,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const showCopied = () => {
                 textSpan.textContent = 'Copied to clipboard!';
-                if (iconEl) iconEl.outerHTML = '<i data-lucide="check"></i>';
+                if (iconEl) iconEl.outerHTML = '<i data-lucide="check" aria-hidden="true"></i>';
                 lucide.createIcons();
                 setTimeout(() => {
                     textSpan.textContent = originalText;
                     const checkIcon = emailCard.querySelector('svg, i');
-                    if (checkIcon) checkIcon.outerHTML = '<i data-lucide="mail"></i>';
+                    if (checkIcon) checkIcon.outerHTML = '<i data-lucide="mail" aria-hidden="true"></i>';
                     lucide.createIcons();
                 }, 1800);
             };
@@ -151,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.removeChild(textArea);
     }
 
-    // 6. Lightbox Gallery
+    // 5. Lightbox Gallery (with focus trap, sentinels, and focus restore)
     const lightbox = document.getElementById('lightbox');
     const lightboxStage = lightbox.querySelector('.lightbox-stage');
     const lightboxCounter = lightbox.querySelector('.lightbox-counter');
@@ -206,7 +152,6 @@ document.addEventListener('DOMContentLoaded', () => {
         lightbox.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
 
-        // Pause any playing video
         const video = lightboxStage.querySelector('video');
         if (video) video.pause();
 
@@ -220,7 +165,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderSlide() {
-        // Pause any existing video before switching
         const oldVideo = lightboxStage.querySelector('video');
         if (oldVideo) oldVideo.pause();
 
@@ -241,11 +185,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const iframe = document.createElement('iframe');
+            iframe.referrerPolicy = 'strict-origin-when-cross-origin';
             iframe.src = `https://www.youtube.com/embed/${videoId}?rel=0`;
             iframe.title = item.alt || 'YouTube Video Player';
             iframe.frameBorder = '0';
             iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-            iframe.referrerPolicy = 'strict-origin-when-cross-origin';
             iframe.allowFullscreen = true;
             lightboxStage.appendChild(iframe);
         } else if (item.type === 'video') {
@@ -270,6 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         galleryItems.forEach((_, i) => {
             const dot = document.createElement('button');
+            dot.type = 'button';
             dot.className = 'lightbox-dot' + (i === currentSlide ? ' active' : '');
             dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
             dot.addEventListener('click', () => {
@@ -320,7 +265,6 @@ document.addEventListener('DOMContentLoaded', () => {
         updateNavButtons();
     }
 
-    // Wire up gallery click and keyboard activation on project media
     document.querySelectorAll('.project-media.has-gallery').forEach(media => {
         media.addEventListener('click', () => openLightbox(media));
         media.addEventListener('keydown', (e) => {
@@ -351,7 +295,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Keyboard navigation and focus trap
     document.addEventListener('keydown', (e) => {
         if (!lightbox.classList.contains('open')) return;
         if (e.key === 'Escape') {
@@ -385,53 +328,41 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 7. Hero Glitch Title Reveal & Interactive Particle Canvas
-    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const heroTitle = document.querySelector('.hero-title');
-
-    if (heroTitle && !reducedMotionQuery.matches) {
-        heroTitle.classList.add('is-glitching');
-        heroTitle.addEventListener('animationend', (e) => {
-            if (e.target === heroTitle) {
-                heroTitle.classList.remove('is-glitching');
-            }
-        });
-    }
-
+    // 6. Hero Rising Ember Particles (slow, sparse, cursor-repelled)
     const hero = document.getElementById('hero');
-    const heroCanvas = document.getElementById('hero-canvas');
+    const emberCanvas = document.getElementById('ember-canvas');
 
-    if (hero && heroCanvas && heroCanvas.getContext) {
-        const ctx = heroCanvas.getContext('2d');
-        const coarsePointerQuery = window.matchMedia('(pointer: coarse)');
+    if (hero && emberCanvas && emberCanvas.getContext) {
+        const ctx = emberCanvas.getContext('2d');
+        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+        const rootStyles = getComputedStyle(document.documentElement);
+        const emberOrange = rootStyles.getPropertyValue('--accent-rgb').trim() || '255, 106, 26';
+        const emberAmber = rootStyles.getPropertyValue('--accent-2-rgb').trim() || '255, 194, 51';
+
         let width = 0;
         let height = 0;
-        let dpr = 1;
-        let isMobile = false;
-        let particles = [];
-        let bursts = [];
-        let rings = [];
+        let embers = [];
         let rafId = null;
         let lastTime = 0;
         let isInView = true;
         let isTabVisible = !document.hidden;
         const pointer = { x: 0, y: 0, active: false };
+        const REPEL_RADIUS = 130;
 
-        const MAX_BURSTS = 60;
-        const LINK_DIST = 125;
-        const MOUSE_RADIUS = 145;
-
-        function createParticle() {
-            const cyan = Math.random() < 0.72;
-            const radius = Math.random() * 1.6 + 0.9;
+        function createEmber(randomY) {
+            const amber = Math.random() < 0.38;
             return {
                 x: Math.random() * width,
-                y: Math.random() * height,
-                vx: (Math.random() - 0.5) * 24,
-                vy: (Math.random() - 0.5) * 24,
-                r: radius,
-                baseAlpha: Math.random() * 0.45 + 0.2,
-                color: cyan ? '0, 229, 255' : '215, 240, 255'
+                y: randomY ? Math.random() * height : height + 10 + Math.random() * 40,
+                r: Math.random() * 1.9 + 1.1,
+                speedY: Math.random() * 18 + 10,
+                swayAmp: Math.random() * 14 + 6,
+                swaySpeed: Math.random() * 0.7 + 0.35,
+                phase: Math.random() * Math.PI * 2,
+                baseAlpha: Math.random() * 0.42 + 0.25,
+                color: amber ? emberAmber : emberOrange
             };
         }
 
@@ -439,152 +370,66 @@ document.addEventListener('DOMContentLoaded', () => {
             const rect = hero.getBoundingClientRect();
             width = Math.max(1, Math.round(rect.width));
             height = Math.max(1, Math.round(rect.height));
-            dpr = Math.min(window.devicePixelRatio || 1, 2);
-            isMobile = width <= 768 || coarsePointerQuery.matches;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-            heroCanvas.width = Math.round(width * dpr);
-            heroCanvas.height = Math.round(height * dpr);
+            emberCanvas.width = Math.round(width * dpr);
+            emberCanvas.height = Math.round(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            const targetCount = isMobile
-                ? Math.min(28, Math.max(18, Math.round((width * height) / 14000)))
-                : Math.min(72, Math.max(38, Math.round((width * height) / 19000)));
-
-            particles = Array.from({ length: targetCount }, createParticle);
+            const count = width <= 768 ? 14 : 26;
+            embers = Array.from({ length: count }, () => createEmber(true));
 
             if (reducedMotionQuery.matches) {
                 drawFrame(0, false);
             }
         }
 
-        function spawnBurst(x, y) {
-            if (reducedMotionQuery.matches) return;
-            const count = isMobile ? 8 : 14;
-            for (let i = 0; i < count; i++) {
-                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-                const speed = 65 + Math.random() * 145;
-                bursts.push({
-                    x,
-                    y,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    r: Math.random() * 1.8 + 1,
-                    life: 1,
-                    decay: 1.5 + Math.random() * 0.9,
-                    color: i % 3 === 0 ? '230, 252, 255' : '0, 229, 255'
-                });
-            }
-            if (bursts.length > MAX_BURSTS) {
-                bursts.splice(0, bursts.length - MAX_BURSTS);
-            }
-            rings.push({ x, y, r: 6, maxR: isMobile ? 54 : 84, life: 1 });
-            if (rings.length > 5) rings.shift();
-        }
-
         function drawFrame(dt, animate) {
             ctx.clearRect(0, 0, width, height);
 
-            // Subtle drifting ambient particles
-            for (let i = 0; i < particles.length; i++) {
-                const p = particles[i];
+            for (let i = 0; i < embers.length; i++) {
+                const e = embers[i];
+
                 if (animate) {
-                    if (pointer.active && !isMobile) {
-                        const dx = p.x - pointer.x;
-                        const dy = p.y - pointer.y;
+                    e.phase += e.swaySpeed * dt;
+                    e.y -= e.speedY * dt;
+                    e.x += Math.sin(e.phase) * e.swayAmp * dt;
+
+                    if (pointer.active && finePointerQuery.matches) {
+                        const dx = e.x - pointer.x;
+                        const dy = e.y - pointer.y;
                         const distSq = dx * dx + dy * dy;
-                        if (distSq > 1 && distSq < MOUSE_RADIUS * MOUSE_RADIUS) {
+                        if (distSq > 1 && distSq < REPEL_RADIUS * REPEL_RADIUS) {
                             const dist = Math.sqrt(distSq);
-                            const push = (1 - dist / MOUSE_RADIUS) * 85 * dt;
-                            p.x += (dx / dist) * push;
-                            p.y += (dy / dist) * push;
+                            const push = (1 - dist / REPEL_RADIUS) * 42 * dt;
+                            e.x += (dx / dist) * push;
+                            e.y += (dy / dist) * push;
                         }
                     }
 
-                    p.x += p.vx * dt;
-                    p.y += p.vy * dt;
-
-                    if (p.x < -12) p.x = width + 12;
-                    else if (p.x > width + 12) p.x = -12;
-                    if (p.y < -12) p.y = height + 12;
-                    else if (p.y > height + 12) p.y = -12;
+                    if (e.y < -20 || e.x < -30 || e.x > width + 30) {
+                        embers[i] = createEmber(false);
+                        continue;
+                    }
                 }
 
+                // Fade gently near top and bottom edges
+                const edgeFade = Math.min(1, e.y / (height * 0.28), (height - e.y + 40) / 80);
+                const alpha = Math.max(0, e.baseAlpha * edgeFade);
+
+                const glow = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.r * 3.8);
+                glow.addColorStop(0, `rgba(${e.color}, ${alpha.toFixed(3)})`);
+                glow.addColorStop(0.45, `rgba(${e.color}, ${(alpha * 0.35).toFixed(3)})`);
+                glow.addColorStop(1, `rgba(${e.color}, 0)`);
+
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(${p.color}, ${p.baseAlpha})`;
+                ctx.arc(e.x, e.y, e.r * 3.8, 0, Math.PI * 2);
+                ctx.fillStyle = glow;
                 ctx.fill();
-            }
 
-            // Constellation links (desktop only for 60 fps mobile simplicity)
-            if (!isMobile) {
-                ctx.lineWidth = 1;
-                const linkDistSq = LINK_DIST * LINK_DIST;
-                for (let i = 0; i < particles.length; i++) {
-                    const a = particles[i];
-                    for (let j = i + 1; j < particles.length; j++) {
-                        const b = particles[j];
-                        const dx = a.x - b.x;
-                        const dy = a.y - b.y;
-                        const distSq = dx * dx + dy * dy;
-                        if (distSq < linkDistSq) {
-                            const alpha = (1 - Math.sqrt(distSq) / LINK_DIST) * 0.14;
-                            ctx.strokeStyle = `rgba(0, 229, 255, ${alpha.toFixed(3)})`;
-                            ctx.beginPath();
-                            ctx.moveTo(a.x, a.y);
-                            ctx.lineTo(b.x, b.y);
-                            ctx.stroke();
-                        }
-                    }
-
-                    if (animate && pointer.active) {
-                        const dx = a.x - pointer.x;
-                        const dy = a.y - pointer.y;
-                        const distSq = dx * dx + dy * dy;
-                        if (distSq < MOUSE_RADIUS * MOUSE_RADIUS) {
-                            const alpha = (1 - Math.sqrt(distSq) / MOUSE_RADIUS) * 0.34;
-                            ctx.strokeStyle = `rgba(0, 229, 255, ${alpha.toFixed(3)})`;
-                            ctx.beginPath();
-                            ctx.moveTo(a.x, a.y);
-                            ctx.lineTo(pointer.x, pointer.y);
-                            ctx.stroke();
-                        }
-                    }
-                }
-            }
-
-            if (!animate) return;
-
-            // Click rings
-            for (let i = rings.length - 1; i >= 0; i--) {
-                const ring = rings[i];
-                ring.r += (ring.maxR - ring.r) * Math.min(1, dt * 8);
-                ring.life -= dt * 2.1;
-                if (ring.life <= 0) {
-                    rings.splice(i, 1);
-                    continue;
-                }
                 ctx.beginPath();
-                ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
-                ctx.strokeStyle = `rgba(0, 229, 255, ${(ring.life * 0.45).toFixed(3)})`;
-                ctx.lineWidth = 1.25;
-                ctx.stroke();
-            }
-
-            // Click bursts
-            for (let i = bursts.length - 1; i >= 0; i--) {
-                const b = bursts[i];
-                b.x += b.vx * dt;
-                b.y += b.vy * dt;
-                b.vx *= Math.pow(0.18, dt);
-                b.vy *= Math.pow(0.18, dt);
-                b.life -= b.decay * dt;
-                if (b.life <= 0) {
-                    bursts.splice(i, 1);
-                    continue;
-                }
-                ctx.beginPath();
-                ctx.arc(b.x, b.y, b.r * b.life + 0.4, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(${b.color}, ${(b.life * 0.85).toFixed(3)})`;
+                ctx.arc(e.x, e.y, e.r * 0.65, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${e.color}, ${Math.min(1, alpha * 1.4).toFixed(3)})`;
                 ctx.fill();
             }
         }
@@ -605,15 +450,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 cancelAnimationFrame(rafId);
                 rafId = null;
             }
-            if (reducedMotionQuery.matches) {
-                bursts = [];
-                rings = [];
+            if (reducedMotionQuery.matches && width > 0 && height > 0) {
                 drawFrame(0, false);
             }
         }
 
         hero.addEventListener('pointermove', (e) => {
-            if (isMobile || reducedMotionQuery.matches) return;
+            if (!finePointerQuery.matches || reducedMotionQuery.matches) return;
             const rect = hero.getBoundingClientRect();
             pointer.x = e.clientX - rect.left;
             pointer.y = e.clientY - rect.top;
@@ -622,12 +465,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         hero.addEventListener('pointerleave', () => {
             pointer.active = false;
-        });
-
-        hero.addEventListener('pointerdown', (e) => {
-            if (reducedMotionQuery.matches) return;
-            const rect = hero.getBoundingClientRect();
-            spawnBurst(e.clientX - rect.left, e.clientY - rect.top);
         });
 
         const heroObserver = new IntersectionObserver((entries) => {
@@ -648,65 +485,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (reducedMotionQuery.addEventListener) {
-            reducedMotionQuery.addEventListener('change', () => {
-                if (reducedMotionQuery.matches && heroTitle) {
-                    heroTitle.classList.remove('is-glitching');
-                }
-                updateLoopState();
-            });
+            reducedMotionQuery.addEventListener('change', updateLoopState);
         }
 
         resizeCanvas();
         updateLoopState();
     }
-
-    // 8. HUD Cards: Subtle 3D Tilt & Cursor-Following Glow (desktop fine pointer only)
-    const fineHoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const hudCards = document.querySelectorAll('.philosophy-card, .skill-category, .project-card, .social-card');
-
-    hudCards.forEach(card => {
-        const isLarge = card.classList.contains('project-card');
-        const maxTilt = isLarge ? 3 : 5;
-        let tiltRaf = null;
-        let lastEvent = null;
-
-        function applyTilt() {
-            tiltRaf = null;
-            if (!lastEvent || !fineHoverQuery.matches || reducedMotionQuery.matches) return;
-            if (!card.classList.contains('visible')) return;
-
-            const rect = card.getBoundingClientRect();
-            const px = Math.min(1, Math.max(0, (lastEvent.clientX - rect.left) / rect.width));
-            const py = Math.min(1, Math.max(0, (lastEvent.clientY - rect.top) / rect.height));
-            const ry = (px - 0.5) * 2 * maxTilt;
-            const rx = (0.5 - py) * 2 * maxTilt;
-
-            card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
-            card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
-            card.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
-            card.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
-            card.classList.add('is-tilting');
-        }
-
-        function resetTilt() {
-            if (tiltRaf !== null) {
-                cancelAnimationFrame(tiltRaf);
-                tiltRaf = null;
-            }
-            lastEvent = null;
-            card.classList.remove('is-tilting');
-            card.style.removeProperty('--rx');
-            card.style.removeProperty('--ry');
-        }
-
-        card.addEventListener('pointermove', (e) => {
-            if (!fineHoverQuery.matches || reducedMotionQuery.matches) return;
-            lastEvent = e;
-            if (tiltRaf === null) {
-                tiltRaf = requestAnimationFrame(applyTilt);
-            }
-        });
-
-        card.addEventListener('pointerleave', resetTilt);
-    });
 });
