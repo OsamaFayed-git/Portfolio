@@ -136,7 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     revealGroups.forEach(group => {
         const items = group.querySelectorAll(
-            '.section-title, .section-description, .philosophy-card, .skill-category, .project-card, .social-card'
+            '.section-title, .section-description, .philosophy-card, .skills-panel, .project-card, .social-card'
         );
         items.forEach((el, index) => {
             el.classList.add('fade-up');
@@ -479,10 +479,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // 7. Forge Cards: 3D Tilt & Flame-Lit Cursor Border (desktop fine pointer)
-    const forgeCards = document.querySelectorAll('.philosophy-card, .skill-category, .project-card, .social-card');
+    const forgeCards = document.querySelectorAll('.philosophy-card, .skills-panel, .project-card, .social-card');
 
     forgeCards.forEach(card => {
-        const maxTilt = card.classList.contains('project-card') ? 2.8 : 4.5;
+        const maxTilt = (card.classList.contains('project-card') || card.classList.contains('skills-panel')) ? 2.5 : 4.5;
         let tiltRaf = null;
         let lastEvent = null;
 

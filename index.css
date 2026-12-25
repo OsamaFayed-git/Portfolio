@@ -655,79 +655,62 @@ video {
     font-size: 0.95rem;
 }
 
-/* --- SKILLS SECTION (Forge Inventory) --- */
-.skills-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
-    gap: var(--space-md);
-}
-
-.skill-category {
-    display: flex;
-    flex-direction: column;
+/* --- SKILLS SECTION (Stacked Panel) --- */
+.skills-panel {
     background-color: rgba(26, 17, 13, 0.92);
     border: 1px solid var(--border);
-    padding: var(--space-lg);
-    border-radius: var(--border-radius-md);
+    border-radius: var(--border-radius-lg);
 }
 
-.category-header {
+.skill-group {
+    padding: var(--space-lg) var(--space-xl);
+}
+
+.skill-group + .skill-group {
+    border-top: 1px solid var(--border);
+}
+
+.skill-group-header {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding-bottom: 0.9rem;
+    gap: 0.65rem;
     margin-bottom: var(--space-md);
-    border-bottom: 1px solid var(--border);
     color: var(--accent);
 }
 
-.category-icon {
-    width: 36px;
-    height: 36px;
+.skill-group-header svg {
+    width: 20px;
+    height: 20px;
     flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--accent-dim);
-    border: 1px solid rgba(var(--accent-rgb), 0.3);
-    border-radius: var(--border-radius-sm);
-    color: var(--accent);
 }
 
-.category-icon svg {
-    width: 18px;
-    height: 18px;
-}
-
-.category-header h3 {
+.skill-group-header h3 {
     color: var(--text-primary);
-    font-size: 1.125rem;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.2px;
 }
 
 .skill-chips {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.65rem;
-    align-content: start;
 }
 
 .chip {
     position: relative;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    min-height: 48px;
-    padding: 0.65rem 0.75rem;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
     background:
         linear-gradient(180deg, rgba(245, 237, 232, 0.03) 0%, rgba(245, 237, 232, 0) 100%),
         rgba(14, 9, 7, 0.92);
-    border: 1px solid rgba(245, 237, 232, 0.1);
-    border-radius: var(--border-radius-sm);
+    border: 1px solid rgba(245, 237, 232, 0.12);
+    border-radius: 999px;
     color: var(--text-primary);
     font-family: var(--font-heading);
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.25;
     transition:
@@ -739,14 +722,10 @@ video {
     user-select: none;
 }
 
-.chip:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-}
-
 .chip::before {
     content: '';
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
     flex-shrink: 0;
     background-color: rgba(var(--accent-rgb), 0.38);
     border: 1px solid rgba(var(--accent-2-rgb), 0.65);
@@ -907,7 +886,7 @@ video {
 
 /* --- FORGE CARDS: 3D TILT, FLAME-LIT CURSOR BORDER, HUD CORNERS --- */
 .philosophy-card,
-.skill-category,
+.skills-panel,
 .project-card,
 .social-card {
     position: relative;
@@ -923,7 +902,7 @@ video {
 
 /* Flame-lit border ring that follows the cursor */
 .philosophy-card::before,
-.skill-category::before,
+.skills-panel::before,
 .project-card::before,
 .social-card::before {
     content: '';
@@ -954,7 +933,7 @@ video {
 
 /* HUD corner brackets */
 .philosophy-card::after,
-.skill-category::after,
+.skills-panel::after,
 .project-card::after,
 .social-card::after {
     content: '';
@@ -976,14 +955,15 @@ video {
     transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
 }
 
+.skills-panel::after,
 .project-card::after {
     inset: 10px;
 }
 
 .philosophy-card:hover,
 .philosophy-card:focus-within,
-.skill-category:hover,
-.skill-category:focus-within,
+.skills-panel:hover,
+.skills-panel:focus-within,
 .project-card:hover,
 .project-card:focus-within,
 .social-card:hover,
@@ -992,7 +972,7 @@ video {
 }
 
 .philosophy-card:hover::before,
-.skill-category:hover::before,
+.skills-panel:hover::before,
 .project-card:hover::before,
 .social-card:hover::before {
     opacity: 1;
@@ -1000,8 +980,8 @@ video {
 
 .philosophy-card:hover::after,
 .philosophy-card:focus-within::after,
-.skill-category:hover::after,
-.skill-category:focus-within::after,
+.skills-panel:hover::after,
+.skills-panel:focus-within::after,
 .project-card:hover::after,
 .project-card:focus-within::after,
 .social-card:hover::after,
@@ -1012,7 +992,7 @@ video {
 }
 
 .philosophy-card.is-tilting,
-.skill-category.is-tilting,
+.skills-panel.is-tilting,
 .project-card.is-tilting,
 .social-card.is-tilting {
     transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
@@ -1339,14 +1319,14 @@ footer {
 /* --- TOUCH & REDUCED MOTION --- */
 @media (hover: none), (pointer: coarse) {
     .philosophy-card::before,
-    .skill-category::before,
+    .skills-panel::before,
     .project-card::before,
     .social-card::before {
         display: none;
     }
 
     .philosophy-card::after,
-    .skill-category::after,
+    .skills-panel::after,
     .project-card::after,
     .social-card::after {
         opacity: 0.35;
@@ -1382,7 +1362,7 @@ footer {
     html:not([data-motion="full"]) .nav-link::after,
     html:not([data-motion="full"]) .project-card,
     html:not([data-motion="full"]) .philosophy-card,
-    html:not([data-motion="full"]) .skill-category,
+    html:not([data-motion="full"]) .skills-panel,
     html:not([data-motion="full"]) .social-card,
     html:not([data-motion="full"]) .social-card svg,
     html:not([data-motion="full"]) .media-overlay,
@@ -1403,14 +1383,14 @@ footer {
     }
 
     html:not([data-motion="full"]) .philosophy-card::before,
-    html:not([data-motion="full"]) .skill-category::before,
+    html:not([data-motion="full"]) .skills-panel::before,
     html:not([data-motion="full"]) .project-card::before,
     html:not([data-motion="full"]) .social-card::before {
         display: none;
     }
 
     html:not([data-motion="full"]) .philosophy-card::after,
-    html:not([data-motion="full"]) .skill-category::after,
+    html:not([data-motion="full"]) .skills-panel::after,
     html:not([data-motion="full"]) .project-card::after,
     html:not([data-motion="full"]) .social-card::after {
         transform: scale(1);
@@ -1496,10 +1476,8 @@ footer {
     .media-overlay {
         opacity: 0.72;
     }
-}
 
-@media (max-width: 420px) {
-    .skill-chips {
-        grid-template-columns: 1fr;
+    .skill-group {
+        padding: var(--space-lg);
     }
 }
